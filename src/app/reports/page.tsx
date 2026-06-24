@@ -23,8 +23,13 @@ export default function ReportsPage() {
     setLoading(true);
     const url = author ? `/api/reports?author=${encodeURIComponent(author)}` : '/api/reports';
     const res = await fetch(url);
+    if (!res.ok) {
+      setReports([]);
+      setLoading(false);
+      return;
+    }
     const data = await res.json();
-    setReports(data);
+    setReports(Array.isArray(data) ? data : []);
     setLoading(false);
   };
 

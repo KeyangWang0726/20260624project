@@ -33,8 +33,8 @@ export default function ReportForm({ initialData, reportId }: ReportFormProps) {
       return;
     }
 
-    if (!/^\d{4}-W\d{2}$/.test(week)) {
-      setError('周次格式必须为 YYYY-Www，如 2026-W26');
+    if (!/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(week)) {
+      setError('周次格式必须为 YYYY-Www（W01-W53），如 2026-W26');
       return;
     }
 
@@ -59,7 +59,6 @@ export default function ReportForm({ initialData, reportId }: ReportFormProps) {
       if (!res.ok) {
         const data = await res.json();
         setError(data.error || '保存失败');
-        setSaving(false);
         return;
       }
 
@@ -67,6 +66,7 @@ export default function ReportForm({ initialData, reportId }: ReportFormProps) {
       router.refresh();
     } catch {
       setError('网络错误');
+    } finally {
       setSaving(false);
     }
   };

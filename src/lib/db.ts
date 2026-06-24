@@ -14,7 +14,7 @@ function getStore(): Map<string, WeeklyReport> {
 }
 
 export function validateWeekFormat(week: string): boolean {
-  return /^\d{4}-W\d{2}$/.test(week);
+  return /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(week);
 }
 
 export function getReports(author?: string): WeeklyReport[] {

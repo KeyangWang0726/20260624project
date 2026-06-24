@@ -8,5 +8,5 @@ export interface WeeklyReport {
   createdAt: string; // ISO8601
 }
 
-export type CreateReportInput = Omit<WeeklyReport, 'id' | 'createdAt'>;
-export type UpdateReportInput = Partial<CreateReportInput>;
+export type CreateReportInput = Omit<WeeklyReport, 'id' | 'createdAt' | 'risk'> & { risk?: string };
+export type UpdateReportInput = Partial<Omit<WeeklyReport, 'id' | 'createdAt'>>;

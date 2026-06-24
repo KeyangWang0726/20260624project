@@ -9,7 +9,12 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const body = (await request.json()) as CreateReportInput;
+  let body: Partial<CreateReportInput>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: '请求体必须是合法 JSON' }, { status: 400 });
+  }
 
   if (!body.author || !body.week) {
     return NextResponse.json({ error: 'author 和 week 必填' }, { status: 400 });
@@ -23,6 +28,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'done 和 nextPlan 必填' }, { status: 400 });
   }
 
-  const report = createReport(body);
+  const report = createReport(body as CreateReportInput);
   return NextResponse.json(report, { status: 201 });
 }
