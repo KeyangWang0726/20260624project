@@ -1,14 +1,24 @@
 import { WeeklyReport, CreateReportInput, UpdateReportInput } from './types';
 
-// In-memory storage (Map keyed by id)
-const store = new Map<string, WeeklyReport>();
+// In-memory storage using global singleton to survive Next.js dev mode module reloading
+declare global {
+  // eslint-disable-next-line no-var
+  var __reportStore: Map<string, WeeklyReport> | undefined;
+}
+
+function getStore(): Map<string, WeeklyReport> {
+  if (!globalThis.__reportStore) {
+    globalThis.__reportStore = new Map<string, WeeklyReport>();
+  }
+  return globalThis.__reportStore;
+}
 
 export function validateWeekFormat(week: string): boolean {
   return /^\d{4}-W\d{2}$/.test(week);
 }
 
 export function getReports(author?: string): WeeklyReport[] {
-  const all = Array.from(store.values());
+  const all = Array.from(getStore().values());
   if (author) {
     return all.filter((r) => r.author === author).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
@@ -16,7 +26,7 @@ export function getReports(author?: string): WeeklyReport[] {
 }
 
 export function getReportById(id: string): WeeklyReport | undefined {
-  return store.get(id);
+  return getStore().get(id);
 }
 
 export function createReport(input: CreateReportInput): WeeklyReport {
@@ -31,12 +41,12 @@ export function createReport(input: CreateReportInput): WeeklyReport {
     risk: input.risk || '',
     createdAt,
   };
-  store.set(id, report);
+  getStore().set(id, report);
   return report;
 }
 
 export function updateReport(id: string, input: UpdateReportInput): WeeklyReport | undefined {
-  const existing = store.get(id);
+  const existing = getStore().get(id);
   if (!existing) return undefined;
 
   const updated: WeeklyReport = {
@@ -44,10 +54,10 @@ export function updateReport(id: string, input: UpdateReportInput): WeeklyReport
     ...input,
     risk: input.risk !== undefined ? input.risk : existing.risk,
   };
-  store.set(id, updated);
+  getStore().set(id, updated);
   return updated;
 }
 
 export function deleteReport(id: string): boolean {
-  return store.delete(id);
+  return getStore().delete(id);
 }
