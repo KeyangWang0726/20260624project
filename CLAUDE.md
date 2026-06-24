@@ -30,7 +30,7 @@ npx tsc --noEmit # TypeScript 类型检查
 ## Validation Rules
 
 - `author` 和 `week` 必填
-- `week` 格式必须为 `YYYY-Www`（如 `2026-W26`），正则 `^\d{4}-W\d{2}$`
+- `week` 格式必须为 `YYYY-Www`（如 `2026-W26`），正则 `^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$`（W01–W53）
 - `done` 和 `nextPlan` 必填
 - `risk` 可选，默认为空字符串
 
