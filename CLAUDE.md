@@ -8,7 +8,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current State
 
-This repository is in initial setup. No code, build tooling, or dependencies have been configured yet. The requirements PDF is the single source of truth for scope and features.
+项目已完成最小可用版本。技术栈：Next.js 14 (App Router) + TypeScript + 内存存储（Map，进程重启数据丢失）。
+
+## Architecture
+
+- **后端 API**: `src/app/api/reports/route.ts`（GET 列表 + POST 创建）和 `src/app/api/reports/[id]/route.ts`（GET/PUT/DELETE）
+- **数据层**: `src/lib/db.ts` — 内存存储，使用 `globalThis` 单例避免 Next.js 开发模式热重载丢失数据
+- **类型定义**: `src/lib/types.ts` — WeeklyReport 接口
+- **前端页面**: `src/app/reports/page.tsx`（列表）、`src/app/reports/form.tsx`（创建/编辑共用表单）、`src/app/reports/new/page.tsx`（新建）、`src/app/reports/[id]/page.tsx`（编辑）
+- **路径别名**: `@/*` → `./src/*`（在 tsconfig.json 中配置）
+
+## Commands
+
+```bash
+npm run dev      # 启动开发服务器 (http://localhost:3000)
+npm run build    # 生产构建
+npm run lint     # ESLint 检查
+npx tsc --noEmit # TypeScript 类型检查
+```
+
+## Validation Rules
+
+- `author` 和 `week` 必填
+- `week` 格式必须为 `YYYY-Www`（如 `2026-W26`），正则 `^\d{4}-W\d{2}$`
+- `done` 和 `nextPlan` 必填
+- `risk` 可选，默认为空字符串
 
 ## Working with the Requirements PDF
 
